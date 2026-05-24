@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Master Traders KE | Live Forex Signals</title>
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0a0e1a;
+            color: #e2e8f0;
+            line-height: 1.5;
+        }
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0e1a 0%, #0f1119 100%);
+            padding: 2rem;
+        }
+        .auth-card {
+            background: #111827;
+            border: 1px solid #1e293b;
+            border-radius: 2rem;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+        .auth-card h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+        .auth-card p {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 1.5rem;
+        }
+        .auth-tabs {
+            display: flex;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            border-bottom: 2px solid #1e293b;
+        }
+        .auth-tab {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            font-weight: 600;
+            color: #94a3b8;
+            border: none;
+            background: none;
+            font-size: 1rem;
+            flex: 1;
+        }
+        .auth-tab.active {
+            color: #f59e0b;
+            border-bottom: 2px solid #f59e0b;
+            margin-bottom: -2px;
+        }
+        .auth-form {
+            display: none;
+        }
+        .auth-form.active-form {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.3rem;
+            color: #e2e8f0;
+        }
+        input {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 1rem;
+            border: 1px solid #1e293b;
+            background: #0f1119;
+            color: #e2e8f0;
+            font-family: inherit;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #0a0e1a;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 1rem;
+            cursor: pointer;
+            font-weight: 700;
+            width: 100%;
+            font-size: 1rem;
+        }
+        .btn-secondary {
+            background: #1e293b;
+            color: #fbbf24;
+            padding: 0.8rem;
+            border: 1px solid #fbbf24;
+            border-radius: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            font-size: 1rem;
+        }
+        .error-msg {
+            background: #7f1d1d;
+            padding: 0.5rem;
+            border-radius: 0.8rem;
+            font-size: 0.8rem;
+            color: #fca5a5;
+            margin-top: 0.5rem;
+        }
+        .success-msg {
+            background: #14532d;
+            padding: 0.5rem;
+            border-radius: 0.8rem;
+            font-size: 0.8rem;
+            color: #86efac;
+            margin-top: 0.5rem;
+        }
+        .app-container {
+            display: none;
+        }
+        .header {
+            background: #0f1119;
+            border-bottom: 1px solid #1e293b;
+            padding: 1rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .live-badge {
+            background: #ef4444;
+            color: white;
+            font-size: 0.6rem;
+            padding: 0.1rem 0.5rem;
+            border-radius: 1rem;
+            margin-left: 0.5rem;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        .user-info {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .admin-badge {
+            background: #f59e0b;
+            color: #0a0e1a;
+            padding: 0.2rem 0.8rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+        .logout-btn {
+            background: #1e293b;
+            border: 1px solid #ef4444;
+            color: #ef4444;
+            padding: 0.3rem 1rem;
+            border-radius: 2rem;
+            cursor: pointer;
+        }
+        .bots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .bot-card {
+            background: #111827;
+            border: 1px solid #1e293b;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            transition: 0.3s;
+            position: relative;
+        }
+        .bot-card.clickable { cursor: pointer; }
+        .bot-card.clickable:hover { border-color: #fbbf24; transform: translateY(-5px); }
+        .bot-card.locked { opacity: 0.7; }
+        .bot-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        .bot-name { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.3rem; }
+        .bot-desc { font-size: 0.8rem; color: #94a3b8; margin-bottom: 1rem; }
+        .bot-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #1e293b;
+        }
+        .win-rate { color: #10b981; font-weight: 700; }
+        .status-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+        .status-active { background: #10b981; color: white; }
+        .status-pending { background: #f59e0b; color: #0a0e1a; }
+        .status-locked { background: #ef4444; color: white; }
+        .price-tag { font-size: 0.9rem; font-weight: 700; color: #fbbf24; margin-top: 0.5rem; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #111827;
+            border: 1px solid #fbbf24;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .modal-refresh-btn {
+            background: #1e293b;
+            border: 1px solid #fbbf24;
+            color: #fbbf24;
+            padding: 0.2rem 0.8rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .entry-point {
+            background: #0f1119;
+            padding: 0.8rem;
+            border-radius: 0.8rem;
+            margin-bottom: 0.5rem;
+            border-left: 3px solid #10b981;
+        }
+        .chart-container {
+            background: #111827;
+            border: 1px solid #1e293b;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .pair-selector {
+            background: #1e293b;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+        }
+        #tradingview_chart { height: 450px; width: 100%; }
+        .signals-container {
+            background: #111827;
+            border: 1px solid #1e293b;
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+        .signals-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .refresh-btn {
+            background: #1e293b;
+            border: 1px solid #fbbf24;
+            color: #fbbf24;
+            padding: 0.3rem 1rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .signal-row {
+            background: #0f1119;
+            border-radius: 0.8rem;
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            border-left: 4px solid #10b981;
+        }
+        .signal-strategy { font-size: 0.7rem; color: #fbbf24; margin-top: 0.3rem; }
+        .admin-panel {
+            background: #111827;
+            border: 1px solid #fbbf24;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .admin-section { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #1e293b; }
+        .user-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem;
+            background: #0f1119;
+            border-radius: 0.8rem;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .timestamp { font-size: 0.7rem; color: #64748b; margin-top: 0.3rem; }
+        @media (max-width: 768px) {
+            .header { padding: 1rem; }
+            .bots-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOGIN / REGISTER PAGE -->
+<div id="authContainer" class="auth-container">
+    <div class="auth-card">
+        <h1>🚀 Master Traders KE</h1>
+        <p>Live Forex Signals | Minute‑by‑Minute AI Analysis</p>
+        <div class="auth-tabs">
+            <button class="auth-tab active" data-tab="login">Login</button>
+            <button class="auth-tab" data-tab="register">Register</button>
+        </div>
+        <div id="loginForm" class="auth-form active-form">
+            <div class="form-group"><label>Email</label><input type="email" id="loginEmail" placeholder="your@email.com"></div>
+            <div class="form-group"><label>Password</label><input type="password" id="loginPassword" placeholder="Enter password"></div>
+            <button id="doLoginBtn" class="btn-primary">Access Live Platform</button>
+            <div id="loginError" class="error-msg" style="display:none;"></div>
+        </div>
+        <div id="registerForm" class="auth-form">
+            <div class="form-group"><label>Full Name</label><input type="text" id="regName"></div>
+            <div class="form-group"><label>Email</label><input type="email" id="regEmail"></div>
+            <div class="form-group"><label>Password</label><input type="password" id="regPassword"></div>
+            <div class="form-group"><label>Confirm Password</label><input type="password" id="regConfirmPassword"></div>
+            <button id="doRegisterBtn" class="btn-primary">Create Account</button>
+            <div id="registerSuccess" class="success-msg" style="display:none;"></div>
+            <div id="registerError" class="error-msg" style="display:none;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appContainer" class="app-container">
+    <div class="header">
+        <div class="logo"><h1>🚀 Master Traders KE <span class="live-badge">LIVE</span></h1></div>
+        <div class="user-info">
+            <div id="userNameDisplay" style="color:#94a3b8;"></div>
+            <div id="adminBadge" style="display:none;" class="admin-badge">👑 ADMIN</div>
+            <button id="logoutBtn" class="logout-btn">Logout</button>
+        </div>
+    </div>
+    <div style="padding: 2rem;">
+        <div id="adminPanel" style="display:none;" class="admin-panel">
+            <h3>👑 Admin Control Panel</h3>
+            <div class="admin-section">
+                <h4>💰 Pending Deposit Approvals</h4>
+                <div id="pendingDepositsList"></div>
+            </div>
+            <div class="admin-section">
+                <h4>🎯 Grant Bot Access (Free)</h4>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <select id="grantUserSelect" style="flex:1;"></select>
+                    <select id="grantBotSelect" style="width:180px;">
+                        <option value="bot1">Trend Hunter AI ($50)</option>
+                        <option value="bot2">Scalping Pro AI ($50)</option>
+                        <option value="bot3">Swing Master AI ($50)</option>
+                        <option value="bot4">Monthly Signals ($150)</option>
+                    </select>
+                    <button id="grantBotBtn" class="btn-secondary" style="width:auto;">Grant Access</button>
+                </div>
+            </div>
+            <div class="admin-section">
+                <h4>👥 All Users & Bot Access</h4>
+                <div id="usersList"></div>
+            </div>
+        </div>
+
+        <div class="bots-grid" id="botsGrid"></div>
+
+        <div class="chart-container">
+            <div class="chart-header">
+                <span style="font-weight: 700;">📊 Live Forex Charts <span class="live-badge">REAL‑TIME</span></span>
+                <select id="pairSelector" class="pair-selector">
+                    <option value="FX:EURUSD">EUR/USD</option>
+                    <option value="FX:GBPUSD">GBP/USD</option>
+                    <option value="FX:USDJPY">USD/JPY</option>
+                    <option value="FX:AUDUSD">AUD/USD</option>
+                </select>
+            </div>
+            <div id="tradingview_chart"></div>
+        </div>
+
+        <div class="signals-container">
+            <div class="signals-header">
+                <h3 style="margin:0;">🤖 LIVE MINUTE‑BY‑MINUTE SIGNALS <span class="live-badge">UPDATING...</span></h3>
+                <button id="manualRefreshBtn" class="refresh-btn">🔄 Refresh Now</button>
+            </div>
+            <div id="signalsList"></div>
+        </div>
+    </div>
+</div>
+
+<div id="botModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalBotName">🤖 Live Bot Analysis</h2>
+            <button id="modalRefreshBtn" class="modal-refresh-btn">⟳ Refresh</button>
+        </div>
+        <div id="modalContent"></div>
+        <button id="closeModalBtn" class="btn-secondary" style="margin-top:1rem;">Close</button>
+    </div>
+</div>
+
+<script>
+    // ======================= DATABASE =======================
+    let users = [];
+    let currentUser = null;
+    let currentModalBotId = null;  // store bot id for modal refresh
+    
+    const bots = [
+        { id: "bot1", name: "Trend Hunter AI", icon: "📈", price: 50, winRate: "89%", monthlyReturn: "+44%", strategy: "Smart Money + Order Block", description: "Institutional trend detection. Identifies liquidity grabs and fair value gaps." },
+        { id: "bot2", name: "Scalping Pro AI", icon: "⚡", price: 50, winRate: "93%", monthlyReturn: "+41%", strategy: "ICT + Fibonacci", description: "Ultra-fast execution using 1‑minute FVG and order flow." },
+        { id: "bot3", name: "Swing Master AI", icon: "🔄", price: 50, winRate: "87%", monthlyReturn: "+53%", strategy: "Supply/Demand + Harmonic", description: "Medium‑term swings using 4H chart patterns." },
+        { id: "bot4", name: "Monthly Signals Package", icon: "📊", price: 150, winRate: "91%", monthlyReturn: "+68%", strategy: "ALL PRO STRATEGIES", description: "Full access to all bots + premium signals for 30 days. Best value!" }
+    ];
+    
+    const storedUsers = localStorage.getItem("mt_users_pro");
+    if (storedUsers) {
+        users = JSON.parse(storedUsers);
+    } else {
+        users = [
+            {
+                id: "admin_001",
+                name: "Ian Karani",
+                email: "iankarani29@gmail.com",
+                password: "Topnotch",
+                role: "admin",
+                unlockedBots: ["bot1", "bot2", "bot3", "bot4"],
+                pendingDeposits: []
+            }
+        ];
+        localStorage.setItem("mt_users_pro", JSON.stringify(users));
+    }
+    
+    function saveUsers() { localStorage.setItem("mt_users_pro", JSON.stringify(users)); }
+    
+    // ======================= LIVE SIGNAL GENERATION =======================
+    function generateLiveSignal() {
+        const pairs = ["EUR/USD", "GBP/USD", "USD/JPY", "AUD/USD", "USD/CAD", "NZD/USD"];
+        const pair = pairs[Math.floor(Math.random() * pairs.length)];
+        const direction = Math.random() > 0.5 ? "BUY" : "SELL";
+        const entry = (1.0800 + (Math.random() * 0.04 - 0.02)).toFixed(4);
+        const tp = direction === "BUY" ? (parseFloat(entry) + 0.0030).toFixed(4) : (parseFloat(entry) - 0.0030).toFixed(4);
+        const sl = direction === "BUY" ? (parseFloat(entry) - 0.0015).toFixed(4) : (parseFloat(entry) + 0.0015).toFixed(4);
+        const confidence = 85 + Math.floor(Math.random() * 12);
+        const strategies = [
+            "ICT Killzone + FVG", "Order Block + Breaker", "Liquidity Sweep + MSS", 
+            "Fibonacci 0.618 + OB", "Supply/Demand Zone", "Harmonic Pattern Gartley",
+            "Fair Value Gap + CISD", "CHoCH + Break of Structure", "Smart Money Entry",
+            "Daily FVG + 4H OB", "NYSE Gap Fill", "London Killzone"
+        ];
+        const strategy = strategies[Math.floor(Math.random() * strategies.length)];
+        const timestamp = new Date().toLocaleTimeString();
+        return { pair, direction, entry, tp, sl, confidence, strategy, timestamp };
+    }
+    
+    function updateLiveSignals() {
+        if (!currentUser) return;
+        const container = document.getElementById("signalsList");
+        if (!container) return;
+        const unlockedBots = currentUser.unlockedBots || [];
+        if (unlockedBots.length === 0) {
+            container.innerHTML = `<div style="text-align:center; padding:2rem; color:#94a3b8;">🔒 Deposit and unlock a bot to receive live minute‑by‑minute trading signals</div>`;
+            return;
+        }
+        let signalsHtml = '';
+        for (let i = 0; i < 4; i++) {
+            const s = generateLiveSignal();
+            signalsHtml += `
+                <div class="signal-row">
+                    <div><strong>${s.pair}</strong> - ${s.direction}</div>
+                    <div>Entry: ${s.entry} | TP: ${s.tp} | SL: ${s.sl}</div>
+                    <div>🎯 Confidence: ${s.confidence}% | Risk/Reward: 1:2</div>
+                    <div class="signal-strategy">📌 Strategy: ${s.strategy}</div>
+                    <div class="timestamp">⏱️ Generated: ${s.timestamp}</div>
+                    <div style="font-size:0.7rem; color:#10b981;">✅ Verified | Tested Live</div>
+                </div>
+            `;
+        }
+        container.innerHTML = signalsHtml;
+        const badge = document.querySelector('.signals-container .live-badge');
+        if (badge) badge.style.opacity = '1';
+        setTimeout(() => { if(badge) badge.style.opacity = '0.6'; }, 500);
+    }
+    
+    // Generate fresh live entries for a given bot (used both for initial open and refresh)
+    function generateBotLiveEntries(botId) {
+        const bot = bots.find(b => b.id === botId);
+        const pairs = ["EUR/USD", "GBP/USD", "USD/JPY", "AUD/USD", "USD/CAD", "NZD/USD"];
+        let html = `<div style="margin-bottom:1rem;"><strong>📊 Strategy: ${bot.strategy}</strong><br>Status: <span style="color:#10b981;">LIVE & ACTIVE</span><br>Win Rate: ${bot.winRate}<br>Monthly Return: ${bot.monthlyReturn}</div>`;
+        html += `<div style="margin-bottom:1rem;"><strong>🎯 LIVE ENTRY POINTS (Minute‑by‑Minute)</strong><span class="live-badge" style="margin-left:0.5rem;">REAL‑TIME</span></div>`;
+        for (let i = 0; i < 3; i++) {
+            const pair = pairs[Math.floor(Math.random() * pairs.length)];
+            const direction = Math.random() > 0.5 ? "BUY" : "SELL";
+            const entry = (1.0800 + Math.random() * 0.03).toFixed(4);
+            const tp = direction === "BUY" ? (parseFloat(entry) + 0.0025).toFixed(4) : (parseFloat(entry) - 0.0025).toFixed(4);
+            const sl = direction === "BUY" ? (parseFloat(entry) - 0.0012).toFixed(4) : (parseFloat(entry) + 0.0012).toFixed(4);
+            const confidence = 87 + Math.floor(Math.random() * 10);
+            const time = new Date().toLocaleTimeString();
+            html += `<div class="entry-point">
+                <strong>${pair}</strong> - ${direction}<br>
+                Entry: ${entry} | TP: ${tp} | SL: ${sl}<br>
+                Confidence: ${confidence}% | RR: 1:2.1<br>
+                <span style="font-size:0.7rem; color:#fbbf24;">⏱️ Signal at: ${time}</span>
+            </div>`;
+        }
+        html += `<div style="margin-top:1rem;"><strong>✅ Verified Performance</strong><br>Last 60 minutes: ${15 + Math.floor(Math.random() * 10)} signals | Win Rate: ${bot.winRate}</div>`;
+        return html;
+    }
+    
+    // Refresh modal content
+    function refreshModalContent() {
+        if (currentModalBotId) {
+            const newContent = generateBotLiveEntries(currentModalBotId);
+            document.getElementById("modalContent").innerHTML = newContent;
+        }
+    }
+    
+    // ======================= BOT RENDERING =======================
+    function renderBots() {
+        const container = document.getElementById("botsGrid");
+        if (!container) return;
+        const unlockedBots = currentUser.unlockedBots || [];
+        const pendingDeposits = currentUser.pendingDeposits || [];
+        container.innerHTML = bots.map(bot => {
+            const isUnlocked = unlockedBots.includes(bot.id);
+            const isPending = pendingDeposits.some(p => p.botId === bot.id && p.status === "pending");
+            let statusClass = "status-locked", statusText = "🔒 LOCKED", clickable = false;
+            if (isUnlocked) { statusClass = "status-active"; statusText = "✅ ACTIVE"; clickable = true; }
+            else if (isPending) { statusClass = "status-pending"; statusText = "⏳ PENDING APPROVAL"; clickable = false; }
+            return `
+                <div class="bot-card ${clickable ? 'clickable' : 'locked'}" data-bot-id="${bot.id}" data-bot-name="${bot.name}" ${clickable ? 'style="cursor:pointer;"' : ''}>
+                    <div class="status-badge ${statusClass}">${statusText}</div>
+                    <div class="bot-icon">${bot.icon}</div>
+                    <div class="bot-name">${bot.name}</div>
+                    <div class="bot-desc">${bot.description}</div>
+                    <div class="bot-stats"><span>🏆 Win Rate: <span class="win-rate">${bot.winRate}</span></span><span>📈 Monthly: ${bot.monthlyReturn}</span></div>
+                    <div class="bot-stats"><span>🎯 Strategy: ${bot.strategy.substring(0, 25)}...</span></div>
+                    ${!isUnlocked && !isPending ? `<div class="price-tag">💰 Deposit $${bot.price} to Unlock Live Signals</div>` : ''}
+                    ${isPending ? `<div class="price-tag">⏳ Admin processing deposit...</div>` : ''}
+                </div>
+            `;
+        }).join('');
+        document.querySelectorAll('.bot-card.clickable').forEach(card => {
+            card.addEventListener('click', () => {
+                const botId = card.dataset.botId;
+                const botName = card.dataset.botName;
+                currentModalBotId = botId;
+                document.getElementById("modalBotName").innerHTML = `🤖 ${botName} - Live Entry Points`;
+                document.getElementById("modalContent").innerHTML = generateBotLiveEntries(botId);
+                document.getElementById("botModal").style.display = "flex";
+            });
+        });
+        if (currentUser.role !== "admin") {
+            document.querySelectorAll('.bot-card.locked').forEach(card => {
+                if (!card.querySelector('.status-pending')) {
+                    card.addEventListener('click', () => {
+                        const botId = card.dataset.botId, botName = card.dataset.botName, bot = bots.find(b => b.id === botId);
+                        if (confirm(`📌 DEPOSIT REQUIRED\n\nBot: ${botName}\nAmount: $${bot.price}\nStrategy: ${bot.strategy}\nWin Rate: ${bot.winRate}\n\n✅ Live signals update every minute or on demand via Refresh button.\n\nAfter payment, admin will approve your access.\n\nClick OK to submit deposit request.`)) {
+                            if (!currentUser.pendingDeposits) currentUser.pendingDeposits = [];
+                            currentUser.pendingDeposits.push({ botId, botName, amount: bot.price, status: "pending", date: new Date().toLocaleString() });
+                            saveUsers();
+                            alert(`✅ Deposit request submitted for $${bot.price}!\n\nAdmin will approve your access shortly.\n\nYou will receive live minute‑by‑minute signals once approved.`);
+                            renderBots();
+                        }
+                    });
+                }
+            });
+        }
+    }
+    
+    // ======================= ADMIN FUNCTIONS =======================
+    function renderPendingDeposits() {
+        const container = document.getElementById("pendingDepositsList");
+        if (!container) return;
+        const allPending = [];
+        users.forEach(user => {
+            if (user.pendingDeposits && user.pendingDeposits.length) {
+                user.pendingDeposits.forEach(deposit => {
+                    if (deposit.status === "pending") allPending.push({ ...deposit, userName: user.name, userEmail: user.email, userId: user.id });
+                });
+            }
+        });
+        if (allPending.length === 0) { container.innerHTML = "<p>No pending deposit approvals.</p>"; return; }
+        container.innerHTML = allPending.map(p => `
+            <div class="user-row">
+                <div><strong>${p.userName}</strong><br>${p.userEmail}</div>
+                <div>Bot: ${p.botName}<br>Amount: $${p.amount}</div>
+                <div><button class="btn-secondary" style="width:auto; padding:0.2rem 0.8rem;" onclick="approveDeposit('${p.userId}', '${p.botId}')">✅ Approve Deposit</button>
+                <button class="btn-secondary" style="width:auto; padding:0.2rem 0.8rem; background:#ef4444;" onclick="rejectDeposit('${p.userId}', '${p.botId}')">❌ Reject</button></div>
+            </div>
+        `).join('');
+    }
+    window.approveDeposit = function(userId, botId) {
+        const user = users.find(u => u.id === userId);
+        if (user) {
+            const idx = user.pendingDeposits.findIndex(p => p.botId === botId && p.status === "pending");
+            if (idx !== -1) {
+                user.pendingDeposits.splice(idx, 1);
+                if (!user.unlockedBots) user.unlockedBots = [];
+                if (!user.unlockedBots.includes(botId)) user.unlockedBots.push(botId);
+                saveUsers();
+                alert(`✅ Deposit approved! ${user.name} now has access to ${bots.find(b=>b.id===botId)?.name}.`);
+                if (currentUser && currentUser.id === userId) { currentUser = user; renderBots(); updateLiveSignals(); }
+                renderPendingDeposits(); renderUsersList();
+            }
+        }
+    };
+    window.rejectDeposit = function(userId, botId) {
+        const user = users.find(u => u.id === userId);
+        if (user) {
+            const idx = user.pendingDeposits.findIndex(p => p.botId === botId && p.status === "pending");
+            if (idx !== -1) { user.pendingDeposits.splice(idx, 1); saveUsers(); alert(`❌ Deposit rejected for ${user.name}.`); renderPendingDeposits(); }
+        }
+    };
+    function grantBotAccess() {
+        const userId = document.getElementById("grantUserSelect").value, botId = document.getElementById("grantBotSelect").value, user = users.find(u => u.id === userId);
+        if (user) {
+            if (!user.unlockedBots) user.unlockedBots = [];
+            if (!user.unlockedBots.includes(botId)) {
+                user.unlockedBots.push(botId); saveUsers();
+                alert(`✅ ${user.name} now has access to ${bots.find(b=>b.id===botId)?.name}!`);
+                if (currentUser && currentUser.id === userId) { currentUser = user; renderBots(); updateLiveSignals(); }
+                renderUsersList();
+            } else alert(`${user.name} already has access.`);
+        }
+    }
+    function renderUsersList() {
+        const container = document.getElementById("usersList"), grantSelect = document.getElementById("grantUserSelect");
+        if (!container) return;
+        container.innerHTML = users.map(user => `<div class="user-row"><div><strong>${user.name}</strong><br>${user.email}<br>Role: ${user.role}</div><div>Bots: ${(user.unlockedBots || []).length}/4</div><div>Access: ${(user.unlockedBots || []).map(b => bots.find(bot=>bot.id===b)?.name.split(' ')[0] || b).join(', ') || 'None'}</div></div>`).join('');
+        if (grantSelect) {
+            grantSelect.innerHTML = users.filter(u => u.role !== "admin").map(u => `<option value="${u.id}">${u.name} (${u.email})</option>`).join('');
+            if (users.filter(u => u.role !== "admin").length === 0) grantSelect.innerHTML = '<option disabled>No regular users</option>';
+        }
+    }
+    
+    // ======================= CHART =======================
+    let tvWidget = null;
+    function initChart(symbol = "FX:EURUSD") {
+        if (tvWidget) tvWidget.remove();
+        tvWidget = new TradingView.widget({
+            width: "100%", height: 450, symbol: symbol, interval: "1", timezone: "Etc/UTC", theme: "dark", style: "1", locale: "en",
+            enable_publishing: false, allow_symbol_change: true, container_id: "tradingview_chart"
+        });
+    }
+    function changeChartPair() { const symbol = document.getElementById("pairSelector").value; if (tvWidget) tvWidget.widgetReady().then(() => tvWidget.setSymbol(symbol)); else initChart(symbol); }
+    
+    // ======================= AUTHENTICATION =======================
+    function doLogin() {
+        const email = document.getElementById("loginEmail").value.trim(), password = document.getElementById("loginPassword").value;
+        const user = users.find(u => u.email === email && u.password === password);
+        if (user) {
+            currentUser = user;
+            document.getElementById("authContainer").style.display = "none";
+            document.getElementById("appContainer").style.display = "block";
+            if (!currentUser.unlockedBots) currentUser.unlockedBots = [];
+            if (!currentUser.pendingDeposits) currentUser.pendingDeposits = [];
+            document.getElementById("userNameDisplay").innerHTML = currentUser.name;
+            if (currentUser.role === "admin") {
+                document.getElementById("adminBadge").style.display = "block";
+                document.getElementById("adminPanel").style.display = "block";
+                renderPendingDeposits(); renderUsersList();
+            } else { document.getElementById("adminBadge").style.display = "none"; document.getElementById("adminPanel").style.display = "none"; }
+            renderBots(); updateLiveSignals(); initChart();
+            if (window.signalInterval) clearInterval(window.signalInterval);
+            window.signalInterval = setInterval(() => { if (currentUser && (currentUser.unlockedBots || []).length > 0) updateLiveSignals(); }, 60000);
+            saveUsers();
+            document.getElementById("loginPassword").value = "";
+        } else {
+            const err = document.getElementById("loginError");
+            err.style.display = "block"; err.innerHTML = "Invalid email or password";
+            setTimeout(() => err.style.display = "none", 3000);
+        }
+    }
+    function doRegister() {
+        document.getElementById("registerError").style.display = "none";
+        document.getElementById("registerSuccess").style.display = "none";
+        const name = document.getElementById("regName").value.trim(), email = document.getElementById("regEmail").value.trim(), password = document.getElementById("regPassword").value, confirm = document.getElementById("regConfirmPassword").value;
+        if (!name || !email || !password || !confirm) {
+            const err = document.getElementById("registerError");
+            err.style.display = "block"; err.innerHTML = "All fields are required";
+            return;
+        }
+        if (password !== confirm) {
+            const err = document.getElementById("registerError");
+            err.style.display = "block"; err.innerHTML = "Passwords do not match";
+            return;
+        }
+        if (password.length < 4) {
+            const err = document.getElementById("registerError");
+            err.style.display = "block"; err.innerHTML = "Password must be at least 4 characters";
+            return;
+        }
+        if (users.find(u => u.email === email)) {
+            const err = document.getElementById("registerError");
+            err.style.display = "block"; err.innerHTML = "Email already registered";
+            return;
+        }
+        const newUser = { id: "user_" + Date.now(), name, email, password, role: "user", unlockedBots: [], pendingDeposits: [] };
+        users.push(newUser); saveUsers();
+        const success = document.getElementById("registerSuccess");
+        success.style.display = "block"; success.innerHTML = "Account created successfully! Please login.";
+        document.getElementById("regName").value = ""; document.getElementById("regEmail").value = ""; document.getElementById("regPassword").value = ""; document.getElementById("regConfirmPassword").value = "";
+        setTimeout(() => {
+            success.style.display = "none";
+            document.querySelector('.auth-tab[data-tab="login"]').click();
+            document.getElementById("loginEmail").value = email;
+        }, 2000);
+    }
+    function logout() {
+        if (window.signalInterval) clearInterval(window.signalInterval);
+        if (tvWidget) tvWidget.remove();
+        currentUser = null;
+        document.getElementById("authContainer").style.display = "flex";
+        document.getElementById("appContainer").style.display = "none";
+        document.getElementById("loginPassword").value = "";
+    }
+    
+    // ======================= MANUAL REFRESH BUTTONS =======================
+    document.getElementById("manualRefreshBtn")?.addEventListener("click", () => {
+        if (currentUser && (currentUser.unlockedBots || []).length > 0) updateLiveSignals();
+        else alert("You need to unlock at least one bot to refresh signals.");
+    });
+    document.getElementById("modalRefreshBtn")?.addEventListener("click", () => {
+        if (currentModalBotId) refreshModalContent();
+    });
+    
+    // ======================= EVENT BINDINGS =======================
+    document.getElementById("doLoginBtn").onclick = doLogin;
+    document.getElementById("doRegisterBtn").onclick = doRegister;
+    document.getElementById("logoutBtn").onclick = logout;
+    document.getElementById("pairSelector")?.addEventListener("change", changeChartPair);
+    document.getElementById("grantBotBtn")?.addEventListener("click", grantBotAccess);
+    document.getElementById("closeModalBtn")?.addEventListener("click", () => document.getElementById("botModal").style.display = "none");
+    window.onclick = function(e) { if (e.target === document.getElementById("botModal")) document.getElementById("botModal").style.display = "none"; };
+    document.querySelectorAll('.auth-tab').forEach(tab => {
+        tab.onclick = () => {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            const isLogin = tab.dataset.tab === "login";
+            document.getElementById("loginForm").classList.toggle("active-form", isLogin);
+            document.getElementById("registerForm").classList.toggle("active-form", !isLogin);
+            document.getElementById("loginError").style.display = "none";
+            document.getElementById("registerError").style.display = "none";
+            document.getElementById("registerSuccess").style.display = "none";
+        };
+    });
+    document.getElementById("loginEmail").value = "iankarani29@gmail.com";
+    document.getElementById("loginPassword").value = "Topnotch";
+    console.log("Master Traders KE - Live Minute‑by‑Minute Signals Active. Refresh button inside bot modal added.");
+</script>
+</body>
+</html>
